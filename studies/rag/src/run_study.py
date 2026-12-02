@@ -17,9 +17,9 @@ from retrieval_ranking_lab.eval.overview_2025 import NUGGETS_AUTO_ASSIGNMENT, SU
 from retrieval_ranking_lab.generators import make_generator
 from retrieval_ranking_lab.retrieval.base import doc_text
 from retrieval_ranking_lab.types import ranked_doc_ids, read_run
-from studies.rag.nugget_eval import (NUGGET_BATCH_SIZE, nugget_prompts, nugget_scores, parse_nugget_labels, parse_support,
+from studies.rag.src.nugget_eval import (NUGGET_BATCH_SIZE, nugget_prompts, nugget_scores, parse_nugget_labels, parse_support,
                                      support_prompt, support_scores)
-from studies.rag.rag_components import (answer_text, build_messages, export_trec_rag, parse_cited_sentences,
+from studies.rag.src.rag_components import (answer_text, build_messages, export_trec_rag, parse_cited_sentences,
                                         truncate_to_words)
 
 app = typer.Typer(add_completion=False)

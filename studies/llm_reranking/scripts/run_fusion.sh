@@ -2,7 +2,7 @@
 # Fusion: reranker-stage RRF / z-score sums on dev, BM25 + SPLADE-v3 first stage on dev,
 # then teacher scores on RAG25 and the dev-best fusion, tested once.
 set -euo pipefail
-cd "$(dirname "$0")/../.."
+cd "$(dirname "$0")/../../.."
 export PYTHONPATH=src:. HF_HUB_OFFLINE=1
 FILTER="WARN|SLF4J|Warning|it/s\]|s/it\]"
 PLAIN=listwise_lr1e-4_pos32_epoch1_cosine_clip1
@@ -10,7 +10,7 @@ PLAIN=listwise_lr1e-4_pos32_epoch1_cosine_clip1
 fuse() {  # topics method member...
   local topics=$1 method=$2; shift 2
   local args=(); for member in "$@"; do args+=(--run "$member"); done
-  python -m studies.llm_reranking.fuse_runs --topics $topics --method $method "${args[@]}" | grep -E "^\| (rrf|zsum)"
+  python -m studies.llm_reranking.src.fuse_runs --topics $topics --method $method "${args[@]}" | grep -E "^\| (rrf|zsum)"
 }
 
 echo "== reranker-stage fusion on dev"
@@ -33,11 +33,11 @@ echo "== first stage: BM25 + SPLADE-v3 on dev"
 python -m retrieval_ranking_lab run --topics rag24-dev --retriever hybrid --k-retrieve 1000 2>&1 | grep "^|"
 
 echo "== teachers on RAG25 (SPLADE-v3 top-100)"
-python -m studies.llm_reranking.score_teacher --topics rag25 --model Qwen/Qwen3.5-9B --prompt yes_no \
+python -m studies.llm_reranking.src.score_teacher --topics rag25 --model Qwen/Qwen3.5-9B --prompt yes_no \
   --gpu-memory-utilization 0.85 2>&1 | grep -vE "$FILTER" | grep "^|"
-python -m studies.llm_reranking.score_teacher --topics rag25 --model Qwen/Qwen3.5-35B-A3B-GPTQ-Int4 --prompt graded \
+python -m studies.llm_reranking.src.score_teacher --topics rag25 --model Qwen/Qwen3.5-35B-A3B-GPTQ-Int4 --prompt graded \
   --gpu-memory-utilization 0.90 2>&1 | grep -vE "$FILTER" | grep "^|"
-python -m studies.llm_reranking.ensemble_teachers --topics rag25 --name ensemble_9b-yes_no_35b-a3b-graded \
+python -m studies.llm_reranking.src.ensemble_teachers --topics rag25 --name ensemble_9b-yes_no_35b-a3b-graded \
   --teacher Qwen3.5-9B_yes_no --teacher Qwen3.5-35B-A3B-GPTQ-Int4_graded | grep "^|"
 
 echo "== RAG25: the dev-best fusion"

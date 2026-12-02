@@ -7,7 +7,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import typer
 
-from studies.llm_reranking.plot_results import INK, INK_SECONDARY, MUTED, SERIES_COLORS, SURFACE, load_run, save, smooth, style
+from studies.llm_reranking.src.plot_results import INK, INK_SECONDARY, MUTED, SERIES_COLORS, SURFACE, load_run, save, smooth, style
 
 app = typer.Typer(add_completion=False)
 PREFIX = "listwise_lr1e-4_pos32_epoch1_"
