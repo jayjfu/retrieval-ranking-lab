@@ -2,7 +2,7 @@
 # Full-data sweep: listwise, LR 1e-4, 32 positives per topic, one config per run.
 # Each run trains, logs validation loss, and scores every checkpoint on rag24-dev. Finished steps are skipped.
 set -euo pipefail
-cd "$(dirname "$0")/../.."
+cd "$(dirname "$0")/../../.."
 export PYTHONPATH=src:. HF_HUB_OFFLINE=1
 FILTER="WARN|SLF4J|Warning|it/s\]|s/it\]"
 PREFIX=listwise_lr1e-4_pos32
@@ -14,13 +14,13 @@ run() {  # name train_args...
   local out=checkpoints/reranker/$name
   if [ ! -f $out/adapter_config.json ]; then
     echo "== train $name"
-    python -m studies.llm_reranking.train --data $DATA --dev-data $DEV --out $out --save-every 58 "$@" \
+    python -m studies.llm_reranking.src.train --data $DATA --dev-data $DEV --out $out --save-every 58 "$@" \
       2>&1 | grep -vE "$FILTER" | tail -1
   fi
   if [ ! -f outputs/llm_reranking/rag24-dev/$name/summary.json ]; then
     echo "== dev $name"
     local specs=$(ls -d $out/step-* | sort -t- -k2 -n | sed 's/^/lora:/' | paste -sd,)
-    python -m studies.llm_reranking.evaluate --topics rag24-dev --depth 100 --name $name \
+    python -m studies.llm_reranking.src.evaluate --topics rag24-dev --depth 100 --name $name \
       --rerankers "$specs,lora:$out" 2>&1 | grep -vE "$FILTER" | grep "^| lora" || true
   fi
 }

@@ -17,7 +17,7 @@ from sklearn.metrics import cohen_kappa_score
 
 from retrieval_ranking_lab.data.trec_rag import DEFAULT_DATA_DIR
 from retrieval_ranking_lab.generators import make_generator
-from studies.rag.nugget_eval import NUGGET_BATCH_SIZE, nugget_prompts, nugget_scores, parse_nugget_labels
+from studies.rag.src.nugget_eval import NUGGET_BATCH_SIZE, nugget_prompts, nugget_scores, parse_nugget_labels
 
 app = typer.Typer(add_completion=False)
 

@@ -11,7 +11,7 @@ from pathlib import Path
 
 import typer
 
-from studies.llm_reranking.plot_results import INK, INK_SECONDARY, MUTED, OVERVIEW_FILL, REFERENCE_FILL, SERIES_COLORS, dot_plot
+from studies.llm_reranking.src.plot_results import INK, INK_SECONDARY, MUTED, OVERVIEW_FILL, REFERENCE_FILL, SERIES_COLORS, dot_plot
 
 app = typer.Typer(add_completion=False)
 OURS_GROUP, REFERENCE_GROUP, ORGANIZERS_GROUP = ("Ours (reranked contexts)", "SPLADE-v3 context, no reranking",

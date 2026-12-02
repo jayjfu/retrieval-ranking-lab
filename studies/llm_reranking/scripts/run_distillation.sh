@@ -2,7 +2,7 @@
 # Distillation on the existing groups: the selected configuration plus a KL term to the two-teacher ensemble.
 # Loss: alpha * listwise CE + (1 - alpha) * tau^2 * KL(teacher || student). Finished steps are skipped.
 set -euo pipefail
-cd "$(dirname "$0")/../.."
+cd "$(dirname "$0")/../../.."
 export PYTHONPATH=src:. HF_HUB_OFFLINE=1
 FILTER="WARN|SLF4J|Warning|it/s\]|s/it\]"
 BASE=listwise_lr1e-4_pos32_epoch1_cosine_clip1
@@ -15,13 +15,13 @@ run() {  # name train_args...
   local out=checkpoints/reranker/$name
   if [ ! -f $out/adapter_config.json ]; then
     echo "== train $name"
-    python -m studies.llm_reranking.train --data $DATA --dev-data $DEV --out $out --epochs 1 --save-every 58 \
+    python -m studies.llm_reranking.src.train --data $DATA --dev-data $DEV --out $out --epochs 1 --save-every 58 \
       --teacher-scores $TEACHER "$@" 2>&1 | grep -vE "$FILTER" | tail -1
   fi
   if [ ! -f outputs/llm_reranking/rag24-dev/$name/summary.json ]; then
     echo "== dev $name"
     local specs=$(ls -d $out/step-* | sort -t- -k2 -n | sed 's/^/lora:/' | paste -sd,)
-    python -m studies.llm_reranking.evaluate --topics rag24-dev --depth 100 --name $name \
+    python -m studies.llm_reranking.src.evaluate --topics rag24-dev --depth 100 --name $name \
       --rerankers "$specs,lora:$out" 2>&1 | grep -vE "$FILTER" | grep "^| lora" || true
   fi
 }

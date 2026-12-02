@@ -529,65 +529,65 @@ Every choice is made on `rag24-dev`; only each step's dev-selected systems are t
 python -m retrieval_ranking_lab run --topics rag24-dev --retriever splade --k-retrieve 1000
 python -m retrieval_ranking_lab run --topics rag25 --retriever splade --k-retrieve 1000
 
-python -m studies.llm_reranking.build_data --split rag24-train
-python -m studies.llm_reranking.build_data --split rag24-dev --no-decontaminate \
+python -m studies.llm_reranking.src.build_data --split rag24-train
+python -m studies.llm_reranking.src.build_data --split rag24-dev --no-decontaminate \
     --max-positives-per-topic 8 --max-negatives-per-topic 7 --out data/reranker_train/rag24-dev-val.jsonl
 
-python -m studies.llm_reranking.build_data --split rag24-train --max-positives-per-topic 8 \
+python -m studies.llm_reranking.src.build_data --split rag24-train --max-positives-per-topic 8 \
     --out data/reranker_train/rag24-train-pos8.jsonl
 
-# small data: train, then score every checkpoint on dev as in run_full_data_sweep.sh
-python -m studies.llm_reranking.train --data data/reranker_train/rag24-train-pos8.jsonl \
+# small data: train, then score every checkpoint on dev as in scripts/run_full_data_sweep.sh
+python -m studies.llm_reranking.src.train --data data/reranker_train/rag24-train-pos8.jsonl \
     --dev-data data/reranker_train/rag24-dev-val.jsonl --epochs 3 --save-every 48 \
     --loss-type pointwise --out checkpoints/reranker/pointwise_lr1e-4_pos8_epoch3
 # likewise listwise_lr1e-4_pos8_epoch3, and listwise_lr5e-5_pos8_epoch3 with --learning-rate 5e-5
 
 # full data: every configuration, trained and scored on dev
-studies/llm_reranking/run_full_data_sweep.sh
+studies/llm_reranking/scripts/run_full_data_sweep.sh
 
-python -m studies.llm_reranking.evaluate --topics rag25 \
+python -m studies.llm_reranking.src.evaluate --topics rag25 \
     --rerankers lora:checkpoints/reranker/listwise_lr1e-4_pos32_epoch1_cosine_clip1/step-290
 
-python -m studies.llm_reranking.plot_results --overlay-runs 3 \
+python -m studies.llm_reranking.src.plot_results --overlay-runs 3 \
     --run-dir checkpoints/reranker/listwise_lr1e-4_pos8_epoch3 --run-dir checkpoints/reranker/pointwise_lr1e-4_pos8_epoch3 \
     --run-dir checkpoints/reranker/listwise_lr5e-5_pos8_epoch3 --run-dir checkpoints/reranker/listwise_lr1e-4_pos32_epoch1_cosine_clip1
-python -m studies.llm_reranking.plot_full_data_sweep
+python -m studies.llm_reranking.src.plot_full_data_sweep
 
 # teacher gate: zero-shot Qwen3.5 teachers on dev
-studies/llm_reranking/run_teacher_gate.sh
+studies/llm_reranking/scripts/run_teacher_gate.sh
 
 # teacher score cache for rag24-train, then the two-teacher ensemble (dev and train)
-studies/llm_reranking/run_teacher_scores.sh
+studies/llm_reranking/scripts/run_teacher_scores.sh
 for topics in rag24-dev rag24-train; do
-  python -m studies.llm_reranking.ensemble_teachers --topics $topics --name ensemble_9b-yes_no_35b-a3b-graded \
+  python -m studies.llm_reranking.src.ensemble_teachers --topics $topics --name ensemble_9b-yes_no_35b-a3b-graded \
     --teacher Qwen3.5-9B_yes_no --teacher Qwen3.5-35B-A3B-GPTQ-Int4_graded
 done
 
 # distillation: four alpha/tau settings on the existing groups, trained and scored on dev
-studies/llm_reranking/run_distillation.sh
+studies/llm_reranking/scripts/run_distillation.sh
 
 # augmentation: groups of 16 with unjudged top-100 segments (unfiltered and z <= 0), trained and scored on dev
-studies/llm_reranking/run_augmentation.sh
-python -m studies.llm_reranking.evaluate --topics rag25 \
+studies/llm_reranking/scripts/run_augmentation.sh
+python -m studies.llm_reranking.src.evaluate --topics rag25 \
     --rerankers lora:checkpoints/reranker/listwise_lr1e-4_pos32_epoch1_cosine_clip1_distill_alpha0_tau1_group16_unjudged8/step-290
 
 # fusion: dev grid, BM25 + SPLADE-v3 first stage, teachers on RAG25, then the dev-best fusion on RAG25
-studies/llm_reranking/run_fusion.sh
+studies/llm_reranking/scripts/run_fusion.sh
 
 # listwise: four variants on dev, then the best listwise system and the dev-best fusion on RAG25
-studies/llm_reranking/run_listwise.sh
+studies/llm_reranking/scripts/run_listwise.sh
 
 # cascades: every system on dev, then the frontier figure
-studies/llm_reranking/run_cascade.sh rag24-dev
-python -m studies.llm_reranking.plot_cascades
+studies/llm_reranking/scripts/run_cascade.sh rag24-dev
+python -m studies.llm_reranking.src.plot_cascades
 
 # average the best checkpoint with its neighbors, then score it on dev
-python -m studies.llm_reranking.average_checkpoints \
+python -m studies.llm_reranking.src.average_checkpoints \
     --checkpoint checkpoints/reranker/listwise_lr1e-4_pos32_epoch1_cosine_clip1/step-232 \
     --checkpoint checkpoints/reranker/listwise_lr1e-4_pos32_epoch1_cosine_clip1/step-290 \
     --checkpoint checkpoints/reranker/listwise_lr1e-4_pos32_epoch1_cosine_clip1 \
     --out checkpoints/reranker/listwise_lr1e-4_pos32_epoch1_cosine_clip1_avg3_ckpts
-python -m studies.llm_reranking.evaluate --topics rag24-dev --name listwise_lr1e-4_pos32_epoch1_cosine_clip1_avg3_ckpts \
+python -m studies.llm_reranking.src.evaluate --topics rag24-dev --name listwise_lr1e-4_pos32_epoch1_cosine_clip1_avg3_ckpts \
     --rerankers lora:checkpoints/reranker/listwise_lr1e-4_pos32_epoch1_cosine_clip1_avg3_ckpts
 ```
 

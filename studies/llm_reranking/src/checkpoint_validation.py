@@ -10,7 +10,7 @@ import torch
 import typer
 
 from retrieval_ranking_lab.rerank.llm_reranker import PromptEncoder, load_causal_lm
-from studies.llm_reranking.train import load_validation_groups, validation_loss
+from studies.llm_reranking.src.train import load_validation_groups, validation_loss
 
 app = typer.Typer(add_completion=False)
 

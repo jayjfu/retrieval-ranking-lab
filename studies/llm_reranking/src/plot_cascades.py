@@ -7,7 +7,7 @@ from pathlib import Path
 
 import typer
 
-from studies.llm_reranking.plot_results import INK, INK_SECONDARY, MUTED, REFERENCE_FILL, SERIES_COLORS, new_figure, save, style
+from studies.llm_reranking.src.plot_results import INK, INK_SECONDARY, MUTED, REFERENCE_FILL, SERIES_COLORS, new_figure, save, style
 
 app = typer.Typer(add_completion=False)
 LABELS = {

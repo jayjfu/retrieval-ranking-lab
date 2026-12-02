@@ -8,7 +8,7 @@
 #   context_runs    Qwen3.5-9B, top 20, over four context runs (SPLADE-v3, ours, dev-best RRF, RankQwen3-32B)
 #   generator_scale Qwen3.5 0.8B / 2B / 4B / 9B, top 20, over the dev-best RRF context
 set -euo pipefail
-cd "$(dirname "$0")/../.."
+cd "$(dirname "$0")/../../.."
 export PYTHONPATH=src:. MKL_THREADING_LAYER=GNU
 FILTER="WARN|INFO|SLF4J|Warning|it/s|EngineCore|^\s*$"
 RERANKING=outputs/llm_reranking/rag25
@@ -23,7 +23,7 @@ study() {  # name generator context_sizes run...   (TOPIC_SET: rag25 or rag24-de
   if [ ! -f outputs/rag/${TOPIC_SET:-rag25}/$tag/$name/summary.json ]; then
     echo "== ${TOPIC_SET:-rag25} $name $generator"
     local args=(); for run in "$@"; do args+=(--runs "$run"); done
-    python -m studies.rag.run_study --topic-set ${TOPIC_SET:-rag25} --name $name --generator $generator \
+    python -m studies.rag.src.run_study --topic-set ${TOPIC_SET:-rag25} --name $name --generator $generator \
       --context-sizes $sizes --max-per-document ${CAPS:-0} "${args[@]}" 2>&1 \
       | grep -vE "$FILTER" | grep -E "^\| $tag|Traceback|Error" || true
   fi
@@ -43,10 +43,10 @@ TOPIC_SET=rag24-dev CAPS=0,2 study dev_context_diversity vllm:Qwen/Qwen3.5-9B 20
   "ours=$DEV/listwise_lr1e-4_pos32_epoch1_cosine_clip1/lora:checkpoints_reranker_listwise_lr1e-4_pos32_epoch1_cosine_clip1_step-290.trec"
 SUBQ=outputs/rag/rag24-dev/subquestions
 if [ ! -f $SUBQ/subquestions_rrf.trec ]; then
-  python -m studies.rag.subquestions decompose --topic-set rag24-dev
-  python -m studies.rag.subquestions retrieve --topic-set rag24-dev
+  python -m studies.rag.src.subquestions decompose --topic-set rag24-dev
+  python -m studies.rag.src.subquestions retrieve --topic-set rag24-dev
   for method in roundrobin rrf; do
-    python -m studies.rag.subquestions combine --topic-set rag24-dev --method $method \
+    python -m studies.rag.src.subquestions combine --topic-set rag24-dev --method $method \
       --base "$DEV/listwise_lr1e-4_pos32_epoch1_cosine_clip1/lora:checkpoints_reranker_listwise_lr1e-4_pos32_epoch1_cosine_clip1_step-290.trec"
   done
 fi
@@ -54,7 +54,7 @@ TOPIC_SET=rag24-dev study dev_subquestions vllm:Qwen/Qwen3.5-9B 50 \
   "ours=$DEV/listwise_lr1e-4_pos32_epoch1_cosine_clip1/lora:checkpoints_reranker_listwise_lr1e-4_pos32_epoch1_cosine_clip1_step-290.trec" \
   "subq_roundrobin=$SUBQ/subquestions_roundrobin.trec" "subq_rrf=$SUBQ/subquestions_rrf.trec"
 if [ ! -f $RERANKING/rankqwen3_candidates/summary.json ]; then
-  python -m studies.llm_reranking.evaluate --topics rag25 --first-stage-run data/trec_rag/rag25_run_rankqwen3_32b.trec \
+  python -m studies.llm_reranking.src.evaluate --topics rag25 --first-stage-run data/trec_rag/rag25_run_rankqwen3_32b.trec \
     --name rankqwen3_candidates --rerankers lora:checkpoints/reranker/listwise_lr1e-4_pos32_epoch1_cosine_clip1/step-290
 fi
 study test_verification vllm:Qwen/Qwen3.5-9B 20,50 "$OURS" "$RANKQWEN3" \

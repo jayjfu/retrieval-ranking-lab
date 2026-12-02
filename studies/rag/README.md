@@ -202,17 +202,17 @@ Qwen3.5 generators on the RAG25 RRF context, top 20. This ran before the dev set
 
 ```bash
 # every experiment: baseline, context quality, context size, sub-questions, and the RAG25 test results
-studies/rag/run_experiments.sh
+studies/rag/scripts/run_experiments.sh
 
 # judge check against NIST nugget assignments on RAG24
-python -m studies.rag.judge_agreement
-python -m studies.rag.judge_agreement --judge vllm:Qwen/Qwen3.5-9B --gpu-memory-utilization 0.85
+python -m studies.rag.src.judge_agreement
+python -m studies.rag.src.judge_agreement --judge vllm:Qwen/Qwen3.5-9B --gpu-memory-utilization 0.85
 
 # figures: best dev strict vital per section and the RAG25 test
-python -m studies.rag.plot_results
+python -m studies.rag.src.plot_results
 
 # a single condition: labeled context runs, topic set, and experiment name
-python -m studies.rag.run_study --topic-set rag24-dev --name dev_context_runs --context-sizes 20 \
+python -m studies.rag.src.run_study --topic-set rag24-dev --name dev_context_runs --context-sizes 20 \
     --runs "ours=outputs/llm_reranking/rag24-dev/listwise_lr1e-4_pos32_epoch1_cosine_clip1/lora:checkpoints_reranker_listwise_lr1e-4_pos32_epoch1_cosine_clip1_step-290.trec"
 ```
 

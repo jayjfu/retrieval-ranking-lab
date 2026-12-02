@@ -17,8 +17,9 @@ src/retrieval_ranking_lab/
   eval/overview_2025.py reference scores from the overview
   generators.py         vLLM and Claude backends
   cli.py                download-data, run, fuse, evaluate
-studies/llm_reranking/  fine-tuning, teacher scores and distillation, fusion, listwise reranking, cascades, figures, report
-studies/rag/            generation, nugget and support evaluation, judge check, sub-question retrieval
+studies/<study>/        README.md (report), figures/, src/ (experiment code), scripts/ (run_*.sh, one per experiment)
+  llm_reranking/        fine-tuning, teacher scores and distillation, fusion, listwise reranking, cascades
+  rag/                  generation, nugget and support evaluation, judge check, sub-question retrieval
 ```
 
 ## Quick Start
